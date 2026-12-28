@@ -3,7 +3,7 @@
   <rect x="0.5" y="0.5" width="879" height="419" rx="10" fill="none" stroke="#d8dee4"/>
 
   <text x="28" y="40" font-size="17" font-weight="700" fill="#1f2328">Ojo: el tope de 30.000 cuenta registros, no filas del Excel</text>
-  <text x="28" y="63" font-size="13" fill="#636c76">Una declaración aduanera se abre en una fila por ítem. Por eso contar filas no te dice si el archivo está cortado.</text>
+  <text x="28" y="63" font-size="13" fill="#636c76">Una declaración aduanera se abre en una fila por ítem. Por eso contar filas no te dice si la consulta llegó al tope.</text>
 
   <!-- left: one record -->
   <text x="28" y="98" font-size="13" font-weight="700" fill="#1f2328">1 declaración en la aduana</text>
@@ -69,5 +69,5 @@
     <text x="710" y="385" font-weight="700" fill="#1f2328">2,08</text>
   </g>
 
-  <text x="28" y="412" font-size="12" fill="#8a4600">El archivo de 53.525 filas está COMPLETO, porque son 25.162 registros. Uno de 30.000 filas podría estar cortado. La relación va de 2 a 6,5, así que tampoco se puede estimar.</text>
+  <text x="28" y="412" font-size="12" fill="#8a4600">El archivo de 53.525 filas está COMPLETO: son 25.162 registros. La relación va de 2 a 6,5 filas por registro, así que no se puede estimar.</text>
 </svg>

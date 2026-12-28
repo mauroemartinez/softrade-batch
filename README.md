@@ -1,5 +1,7 @@
 # softrade-batch
 
+Por [GlobalAIze](https://www.globalaize.com).
+
 [![tests](https://github.com/mauroemartinez/softrade-batch/actions/workflows/tests.yml/badge.svg)](https://github.com/mauroemartinez/softrade-batch/actions/workflows/tests.yml)
 
 **Bajá datos de comercio exterior de [Softrade](https://app.softrade.info) pidiéndolos en castellano, sin pelear con el formulario.**
@@ -54,17 +56,19 @@ Esto lleva una **planilla de control en tu disco** (un archivo `manifest.json`) 
 
 ### Y algo más importante todavía
 
-Softrade **corta las consultas grandes en 30.000 registros** y te lo avisa con un cartel en pantalla que dice:
+Softrade **toma como máximo 30.000 registros por consulta** y te lo avisa con un cartel en pantalla que dice:
 
 > Consulta demasiado extensa. Sólo se toman en cuenta los primeros 30.000 registros.
 
-**Ese aviso no queda en el Excel.** Si no lo viste, el archivo se ve perfectamente normal y vos trabajás meses con datos incompletos sin enterarte.
+**Ese aviso solo aparece en pantalla.** Las tres veces que lo probamos con el cartel a la vista (el 2 de septiembre de 2026, con informes de México, Vietnam y China), el botón de Excel no bajó ningún archivo, y tampoco avisó que no lo hacía.
 
-Y no alcanza con mirar cuántas filas tiene, porque **el tope cuenta declaraciones aduaneras, no filas**:
+Por eso la herramienta lee el cartel antes de tocar el botón. Si aparece, **frena y te pregunta cómo seguir**: partir el período por mes, achicar la consulta con otro filtro o saltear ese tramo.
+
+Y no alcanza con mirar cuántas filas tiene un archivo, porque **el tope cuenta declaraciones aduaneras, no filas**:
 
 ![El tope de 30.000 cuenta registros, no filas](docs/img/registros-vs-filas.svg)
 
-Esta herramienta cuenta los registros sola después de cada descarga y te avisa. Ese solo chequeo ya justifica usarla.
+Como segundo control, la herramienta cuenta sola los registros de cada archivo que baja y te avisa si alguno llegó al tope.
 
 ---
 
@@ -202,7 +206,7 @@ ar_importDetalladas_2026-01_2026-07.xlsx
 143 filas, 22 registros, 36 columnas
 ```
 
-Si el archivo hubiera salido cortado, te lo dice ahí mismo y **no lo marca como listo**.
+Si el archivo llegó al tope de 30.000 registros, te lo dice ahí mismo y **no lo marca como listo**.
 
 Si el pedido terminó en varios archivos (varios años, varios países, o un período que Softrade obligó a partir), al final los junta con `merge_run.py` en un solo `consolidado.xlsx`, con una hoja por país y reporte y dos columnas que dicen de qué tramo salió cada fila. Quita las filas repetidas solo donde dos tramos se pisan, te da filas y operaciones del resultado, y **no junta nada** si quedan tramos pendientes o fallidos (salvo que le pidas un consolidado parcial, y entonces te lo dice) o si los archivos de un mismo reporte no tienen las mismas columnas. Si algún tramo vino vacío o mucho más chico que los demás, lo marca para revisarlo antes de entregarte el archivo.
 
@@ -428,7 +432,7 @@ Ojo con confundir los dos topes, porque son cosas distintas y se acumulan:
 | Tope | Qué limita | Qué pasa si te lo pasás |
 |---|---|---|
 | **12 meses** | el largo del período | No te deja buscar |
-| **30.000 registros** | el volumen de la respuesta | Te deja buscar y **te devuelve el archivo cortado** |
+| **30.000 registros** | el volumen de la respuesta | Te deja buscar y muestra un cartel. En nuestras pruebas **el Excel no bajó**. La herramienta frena y te pregunta cómo seguir |
 
 Que el período entre en 12 meses **no significa que el resultado entre completo**. Un mes de un país grande ya llegó a 25.162 registros.
 

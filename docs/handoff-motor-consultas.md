@@ -29,7 +29,7 @@ pide es una IA**: hoy, para saber si una consulta es siquiera posible, hay que l
 | Límite | Qué acota | Si te pasás |
 |---|---|---|
 | **12 meses** por query | el largo del período | Softrade **no te deja buscar**. `plan_run.py` ya parte cualquier rango en tramos de ≤12 meses. |
-| **30.000 registros** por query | el volumen del resultado | Softrade busca igual y **te devuelve el Excel cortado sin avisar en el archivo**. Ojo: son **registros** (declaraciones aduaneras), no filas. Un archivo puede tener 53.000 filas y estar completo. `inspect_download.py` lo detecta contando `Identificador` distintos. |
+| **30.000 registros** por query | el volumen del resultado | Softrade busca igual y muestra «Consulta demasiado extensa». En las pruebas del 02/09/2026, con ese cartel **el Excel no bajó**: hay que leer el cartel antes de descargar. Ojo: son **registros** (declaraciones aduaneras), no filas. Un archivo puede tener 53.000 filas y estar completo. `inspect_download.py` queda como segundo control, contando `Identificador` distintos. |
 
 Estas dos reglas ya están implementadas. La Parte 1 no las reimplementa: las
 **valida antes** de que se dispare una corrida imposible.
