@@ -1,6 +1,6 @@
 ---
 name: softrade-batch
-description: Pull international trade data out of Softrade (app.softrade.info) from a plain-language request such as "necesito las impo de mi empresa de este ano", resolving the company, country, report type and date range before touching the browser. Drives the user's own logged-in Chrome tab. Built for batches that are too long for one conversation: keeps a manifest.json on disk as the single source of truth so a run that dies halfway resumes from a fresh chat instead of restarting. Knows all 78 countries and which reports each one offers. Detects the silent truncation that hits any query over 30,000 customs records. Use whenever the user asks for imports or exports of a named company, asks to pull, export, resume or bulk-download Softrade data, mentions "importaciones detalladas", "exportaciones detalladas", a Softrade "consulta por parametros", says a previous Softrade run never finished, or wants trade data spanning more than one year or country.
+description: Pull international trade data out of Softrade (app.softrade.info) from a plain-language request such as "necesito las impo de mi empresa de este ano", resolving the company, country, report type and date range before touching the browser. Drives the user's own logged-in Chrome tab. Built for batches that are too long for one conversation: keeps a manifest.json on disk as the single source of truth so a run that dies halfway resumes from a fresh chat instead of restarting. Knows all 78 countries and which reports each one offers. Stops at Softrade's 30,000-record cap, where the export downloads nothing, and asks the user how to continue. Use whenever the user asks for imports or exports of a named company, asks to pull, export, resume or bulk-download Softrade data, mentions "importaciones detalladas", "exportaciones detalladas", a Softrade "consulta por parametros", says a previous Softrade run never finished, or wants trade data spanning more than one year or country.
 ---
 
 # Softrade batch downloads
@@ -216,7 +216,8 @@ download into twelve, of which eleven come back empty:
 1. **Ask for the whole period, up to 12 months, as one job.** This is the default
    and it needs no flag.
 2. **If "consulta demasiado extensa" fires, or `inspect_download.py` exits 3,**
-   split that job by month:
+   stop and ask the user how to continue (step 4 of the per-job loop). The usual
+   answer is to split that job by month:
    `python scripts/run_state.py split RUN_DIR --job N`
    The original job is marked `split`, the monthly jobs are appended, and every
    index you already handed out still points at the same job.
@@ -298,8 +299,12 @@ Repeat until `next` reports the run is complete:
    job's chips before typing the new ones.
 4. Fire the search, then **check the page for "demasiado extensa" before doing
    anything else**. If it fired, the query is over the 30,000 record cap and the
-   Excel button will download nothing at all. Do not narrow it by hand: mark the
-   job with `run_state.py split` and take the monthly jobs from `next`.
+   Excel button will download nothing at all. **Stop and ask the user how to
+   continue.** Offer three ways: split the period by month (the usual answer:
+   `run_state.py split`, then take the monthly jobs from `next`), narrow the query
+   with another filter, or skip that job. Ask once per run and apply the same
+   answer to later jobs that hit the cap, unless the user said otherwise. Do not
+   narrow it by hand without asking.
    Then **verify against the results sidebar**, which is the only place that
    reports the period and entity actually queried. Do not verify against the form,
    and do not use a screenshot where JS or `read_page` will do.
@@ -327,14 +332,14 @@ python scripts/inspect_download.py RUN_DIR/downloads/FILE --record RUN_DIR --job
 This reads the file, counts rows and records, and writes both into the manifest
 with the right status: `done` for real data, `skipped` for a genuinely empty
 period, `failed` for a truncated file or an HTML login page. **It exits 3 when
-the file is truncated**, which happens silently whenever a query passes 30,000
-customs records.
+the file holds 30,000 records or more**, the backstop for a file that arrives
+cut at the cap.
 
 Typing `run_state.py done --rows` yourself is the fallback for when the file is
 not machine-readable, and it is where wrong numbers come from: a real run recorded
 `1` where the file held `16`. If you must use it, pass `--records` too.
 
-9. If the job came back truncated, split it and carry on:
+9. If the job came back at the cap, ask as in step 4. The usual answer is to split it:
 
 ```bash
 python scripts/run_state.py split RUN_DIR --job 7

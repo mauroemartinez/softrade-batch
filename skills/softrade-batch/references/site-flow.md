@@ -338,13 +338,13 @@ three searches minimum, never one. `plan_run.py` enforces this by splitting any
 longer range into chunks of at most `--max-months` (default 12), so a planned run
 never produces an illegal job.
 
-Do not confuse this with the 30,000-record truncation. They are independent limits
+Do not confuse this with the 30,000-record cap. They are independent limits
 that stack:
 
 | Limit | Constrains | Failure mode |
 |---|---|---|
 | 12 months | period length | Refuses to search no loud, you notice |
-| 30,000 records | result volume | Searches anyway and **silently truncates the export** |
+| 30,000 records | result volume | Searches anyway, shows "Consulta demasiado extensa", and **the Excel button downloads nothing** |
 
 A period that fits inside 12 months says nothing about whether the result fits
 inside 30,000 records. Ask for the full period first and split only when Softrade
@@ -612,8 +612,8 @@ query exceeds it, the results screen shows:
 > Consulta demasiado extensa
 > Solo se toman en cuenta los primeros 30.000 registros
 
-**The Excel carries no trace of that warning.** It just contains the first 30,000
-records and looks perfectly normal.
+**The warning exists only on the screen.** A file that came out at the cap would
+carry no trace of it, and in the tests below no file came out at all.
 
 ### A record is not a row
 
